@@ -1,0 +1,158 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Хаб Григория</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#111827;color:#e5e7eb}
+header{padding:18px;background:#1f2937}h1{margin:0;font-size:28px}.sub{color:#9ca3af}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#0f172a;position:sticky;top:0}
+button{background:#2563eb;color:#fff;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-size:15px}
+button.alt{background:#374151}button:disabled{opacity:.45;cursor:default}
+main{max-width:980px;margin:auto;padding:16px}.page{display:none}.page.on{display:block}
+.card{background:#1f2937;border:1px solid #374151;border-radius:14px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.big{font-size:34px;font-weight:700}.muted{color:#9ca3af}a{color:#93c5fd}
+textarea{width:100%;min-height:260px;background:#0f172a;color:#e5e7eb;border:1px solid #374151;border-radius:10px;padding:12px;font-size:16px}
+.unit{display:inline-block;margin:4px;padding:8px 10px;border-radius:10px;background:#374151}
+.r0{color:#d1d5db}.r1{color:#4ade80}.r2{color:#60a5fa}.r3{color:#c084fc}.r4{color:#fbbf24}
+.flash{font-size:44px;text-align:center;padding:28px}.center{text-align:center}
+canvas{background:#0f172a;border:1px solid #374151;border-radius:10px;max-width:100%}
+</style></head><body>
+<header><h1>🏰 Хаб Григория</h1><div class="sub">Одна ссылка для школьного хромбука: игры, учёба, заметки и связь с Muse. Всё сохраняется в этом браузере.</div></header>
+<nav>
+<button onclick="show('home')">Главная</button><button onclick="show('game')">🎲 Kingdom Roll</button>
+<button onclick="show('snake')">🐍 Змейка</button><button onclick="show('hebrew')">🇮🇱 Иврит</button>
+<button onclick="show('history')">📜 История</button><button onclick="show('notes')">📝 Заметки</button>
+<button onclick="show('muse')">✉️ Написать Muse</button>
+</nav><main>
+
+<section id="home" class="page on"><div class="grid">
+<div class="card"><h2>🎲 Kingdom Roll</h2><p>Мини-версия твоей игры: ролл пачкой 3, шансы 1 к N, территории, перерождение.</p><button onclick="show('game')">Играть</button></div>
+<div class="card"><h2>🇮🇱 Иврит</h2><p>Карточки и тест по словам יחידה 1.</p><button onclick="show('hebrew')">Учить</button></div>
+<div class="card"><h2>📜 История</h2><p>Тест по религиозным войнам и абсолютизму XVI–XVII вв.</p><button onclick="show('history')">Проверять</button></div>
+<div class="card"><h2>✉️ Muse из школы</h2><p>Вопрос через GitHub issue, Muse ответит комментарием.</p><button onclick="show('muse')">Как написать</button></div>
+</div><div class="card"><h2>Быстрые ссылки</h2>
+<p><a href="https://github.com/gugrisha2013-maker" target="_blank">Мой GitHub</a> ·
+<a href="https://veloria.page" target="_blank">Велория</a> ·
+<a href="https://classroom.google.com" target="_blank">Google Classroom</a> ·
+<a href="https://web.mashov.info" target="_blank">Mashov</a></p>
+<p class="muted">Сейвы игр, заметки и рекорды лежат в localStorage этого браузера. На другом компьютере они не появятся.</p></div></section>
+
+<section id="game" class="page"><div class="card">
+<h2>🎲 Kingdom Roll Mini</h2>
+<p>🪙 Серебро: <b id="silver"></b> · ⚔️ Сила: <b id="power"></b> · 📈 Доход: <b id="income"></b>/мин ·
+🏳️ Территорий: <b id="lands"></b> · 👑 Перерождений: <b id="rebirths"></b> (доход и сила x<span id="mult"></span>)</p>
+<p class="muted">Шансы: обычный 1 к 1.7 · редкий 1 к 4 · эпик 1 к 10 · легенда 1 к 25 · мифик 1 к 100. Ролл пачкой 3 стоит 150 серебра.</p>
+<button id="rollBtn" onclick="roll()">🎲 Ролл x3 за 150</button>
+<button class="alt" onclick="attack()">🏳️ Атаковать территорию</button>
+<button class="alt" onclick="rebirth()">👑 Перерождение (сила 3000)</button>
+<button class="alt" onclick="resetGame()">Сбросить сейв</button>
+<div id="rollOut" style="margin-top:12px"></div><p id="gameMsg"></p>
+<h3>Армия</h3><div id="army"></div></div></section>
+
+<section id="snake" class="page"><div class="card center"><h2>🐍 Змейка</h2>
+<p>Стрелки или WASD. Рекорд: <b id="snakeBest"></b> · Счёт: <b id="snakeScore">0</b></p>
+<canvas id="cv" width="400" height="400"></canvas><br><br>
+<button onclick="startSnake()">Старт</button></div></section>
+
+<section id="hebrew" class="page"><div class="card"><h2>🇮🇱 Иврит, יחידה 1</h2>
+<div class="flash" id="hebWord"></div><div class="center" id="hebAns"></div>
+<p class="center"><button onclick="hebFlip()">Показать перевод</button>
+<button class="alt" onclick="hebNext()">Следующее слово</button></p>
+<h3>Тест: выбери перевод</h3><div class="flash" id="hebQuizWord"></div>
+<div class="center" id="hebOptions"></div><p class="center" id="hebScore"></p></div></section>
+
+<section id="history" class="page"><div class="card"><h2>📜 История: религиозные войны и абсолютизм</h2>
+<p id="histQ" style="font-size:20px"></p><div id="histOptions"></div>
+<p id="histScore"></p><button class="alt" onclick="histNext()">Следующий вопрос</button></div></section>
+
+<section id="notes" class="page"><div class="card"><h2>📝 Заметки</h2>
+<p class="muted">Сохраняются автоматически в этом браузере.</p>
+<textarea id="note" placeholder="Пиши сюда..."></textarea>
+<p><button onclick="copyNote()">Скопировать всё</button> <span id="noteMsg"></span></p></div></section>
+
+<section id="muse" class="page"><div class="card"><h2>✉️ Написать Muse из школы</h2>
+<ol><li>Открой <a href="https://github.com/gugrisha2013-maker/school-hub/issues/new" target="_blank">новый issue в репозитории school-hub</a>.</li>
+<li>В заголовке коротко: что нужно. В тексте подробно.</li>
+<li>Muse прочитает GitHub и ответит комментарием в том же issue. Проверяй страницу позже.</li></ol>
+<p>Шаблон:</p><textarea id="tpl" style="min-height:120px">Заголовок: Вопрос из школы
+Текст: Привет, я на хромбуке. Нужно: ... Срок: ...</textarea>
+<p><button onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('tpl').value)">Скопировать шаблон</button></p>
+<p class="muted">Не пиши в issue пароли, коды входа и личные адреса: репозиторий публичный, issue видят все.</p></div></section>
+</main>
+<script>
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));window.scrollTo(0,0)}
+const $=id=>document.getElementById(id);
+/* Kingdom Roll */
+const RAR=[["Обычный",60,5,2],["Редкий",25,14,5],["Эпик",10,38,12],["Легенда",4,110,30],["Мифик",1,320,80]];
+let G=JSON.parse(localStorage.getItem('kr')||'null')||{silver:500,army:[],lands:0,rebirths:0};
+function saveG(){localStorage.setItem('kr',JSON.stringify(G))}
+function power(){return Math.round(G.army.reduce((s,u)=>s+RAR[u][2],0)*(1+G.rebirths))}
+function incomeMin(){return Math.round((10+G.army.reduce((s,u)=>s+RAR[u][3],0)+G.lands*25)*(1+G.rebirths)*(1+G.lands*0.04))}
+function drawG(){$('silver').textContent=Math.floor(G.silver);$('power').textContent=power();$('income').textContent=incomeMin();
+$('lands').textContent=G.lands;$('rebirths').textContent=G.rebirths;$('mult').textContent=1+G.rebirths;
+$('army').innerHTML=G.army.length?G.army.map(u=>`<span class="unit r${u}">${RAR[u][0]}</span>`).join(''):'<span class="muted">Пусто, сделай ролл</span>';
+$('rollBtn').disabled=G.silver<150}
+function roll(){if(G.silver<150)return;G.silver-=150;let out=[];
+for(let i=0;i<3;i++){let x=Math.random()*100,acc=0,u=0;for(let j=0;j<5;j++){acc+=RAR[j][1];if(x<acc){u=j;break}}
+G.army.push(u);out.push(`<span class="unit r${u}">${u>=2?'✨ ':''}${RAR[u][0]} ⚔️${RAR[u][2]}</span>`)}
+$('rollOut').innerHTML=out.join('');saveG();drawG()}
+function attack(){const def=180+G.lands*260;const ch=power()/(power()+def);
+if(Math.random()<ch){G.lands++;const loot=Math.round(def*0.35);G.silver+=loot;
+$('gameMsg').textContent=`🏳️ Победа! Шанс был ${Math.round(ch*100)}%, добыча ${loot} серебра. Территория даёт +4% заработка.`}
+else{const lost=Math.min(G.army.length,Math.ceil(G.army.length*0.2));G.army.sort((a,b)=>a-b);G.army.splice(0,lost);
+$('gameMsg').textContent=`💀 Поражение, шанс был ${Math.round(ch*100)}% против защиты ${def}. Потеряно слабейших: ${lost}.`}
+saveG();drawG()}
+function rebirth(){if(power()<3000){$('gameMsg').textContent='Для перерождения нужна сила 3000, сейчас '+power();return}
+G.rebirths++;G.army=[];G.silver=500+500*G.rebirths;$('gameMsg').textContent='👑 Перерождение! Территории сохранились, доход и сила x'+(1+G.rebirths);saveG();drawG()}
+function resetGame(){if(confirm('Сбросить сейв Kingdom Roll?')){G={silver:500,army:[],lands:0,rebirths:0};saveG();drawG()}}
+setInterval(()=>{G.silver+=incomeMin()/60;saveG();drawG()},1000);drawG();
+/* Snake */
+let snake,dir,food,sTimer,sScore=0;$('snakeBest').textContent=localStorage.getItem('snakeBest')||0;
+function startSnake(){snake=[[10,10]];dir=[1,0];sScore=0;food=[15,10];clearInterval(sTimer);sTimer=setInterval(tick,120)}
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+if(k==='arrowup'||k==='w')dir=[0,-1];if(k==='arrowdown'||k==='s')dir=[0,1];
+if(k==='arrowleft'||k==='a')dir=[-1,0];if(k==='arrowright'||k==='d')dir=[1,0]});
+function tick(){const h=[snake[0][0]+dir[0],snake[0][1]+dir[1]];
+if(h[0]<0||h[1]<0||h[0]>19||h[1]>19||snake.some(s=>s[0]===h[0]&&s[1]===h[1])){clearInterval(sTimer);
+if(sScore>(+localStorage.getItem('snakeBest')||0)){localStorage.setItem('snakeBest',sScore);$('snakeBest').textContent=sScore}return}
+snake.unshift(h);if(h[0]===food[0]&&h[1]===food[1]){sScore++;$('snakeScore').textContent=sScore;
+food=[Math.floor(Math.random()*20),Math.floor(Math.random()*20)]}else snake.pop();
+const c=$('cv').getContext('2d');c.fillStyle='#0f172a';c.fillRect(0,0,400,400);
+c.fillStyle='#f87171';c.fillRect(food[0]*20,food[1]*20,18,18);c.fillStyle='#4ade80';
+snake.forEach(s=>c.fillRect(s[0]*20,s[1]*20,18,18))}
+/* Hebrew */
+const HEB=[["אבא","папа"],["אימא","мама"],["בית","дом"],["בית ספר","школа"],["ספר","книга"],["מחברת","тетрадь"],["תלמיד","ученик"],["תלמידה","ученица"],["מורה","учитель"],["כיתה","класс"],["מחשב","компьютер"],["טיול","экскурсия"],["חנות","магазин"],["קניון","торговый центр"],["מכונית","машина"],["מפה","карта"],["הר","гора"],["ים","море"],["שלום","привет"],["יחד","вместе"],["עכשיו","сейчас"],["תמיד","всегда"],["היום","сегодня"],["תודה","спасибо"],["בבקשה","пожалуйста"],["אני","я"],["אתה","ты (мужчине)"],["את","ты (женщине)"],["הוא","он"],["היא","она"],["אבל","но"],["גם","тоже"],["כי","потому что"],["למה","почему"],["מה","что"],["מי","кто"],["איפה","где"],["כן","да"],["לא","нет"],["פה","здесь"]];
+let hi=0,hebOk=0,hebAll=0;
+function hebNext(){hi=Math.floor(Math.random()*HEB.length);$('hebWord').textContent=HEB[hi][0];$('hebAns').textContent='';hebQuiz()}
+function hebFlip(){$('hebAns').textContent=HEB[hi][1]}
+function hebQuiz(){const i=Math.floor(Math.random()*HEB.length);$('hebQuizWord').textContent=HEB[i][0];
+let opts=[HEB[i][1]];while(opts.length<4){const r=HEB[Math.floor(Math.random()*HEB.length)][1];if(!opts.includes(r))opts.push(r)}
+opts.sort(()=>Math.random()-.5);$('hebOptions').innerHTML=opts.map(o=>
+`<button class="alt" style="margin:4px" onclick="hebPick(this,'${o}','${HEB[i][1]}')">${o}</button>`).join('');
+$('hebScore').textContent=`Счёт: ${hebOk} из ${hebAll}`}
+function hebPick(b,o,correct){hebAll++;if(o===correct){hebOk++;b.style.background='#16a34a'}else b.style.background='#dc2626';
+$('hebScore').textContent=`Счёт: ${hebOk} из ${hebAll}`;setTimeout(hebQuiz,900)}
+hebNext();
+/* History */
+const HIST=[["В каком году была Варфоломеевская ночь?",["1572","1598","1648","1715"],"1572"],
+["Кто издал Нантский эдикт в 1598 году?",["Генрих IV","Людовик XIV","Ришельё","Карл V"],"Генрих IV"],
+["Что дал гугенотам Нантский эдикт?",["Свободу вероисповедания","Трон Франции","Освобождение от налогов","Армию"],"Свободу вероисповедания"],
+["Кто был первым министром Людовика XIII и укрепил центральную власть?",["Ришельё","Мазарини","Кольбер","Гиз"],"Ришельё"],
+["Чьи слова «Государство — это я»?",["Людовика XIV","Генриха IV","Филиппа II","Якова I"],"Людовика XIV"],
+["Гугеноты — это кто?",["Французские протестанты-кальвинисты","Католические монахи","Испанские солдаты","Английские пуритане"],"Французские протестанты-кальвинисты"],
+["Что такое абсолютизм?",["Король правит сам, без сословных собраний","Власть парламента","Власть церкви","Республика"],"Король правит сам, без сословных собраний"],
+["На что опирался абсолютный монарх?",["Армию, чиновников и налоги","Сословия","Церковь только","Иностранцев"],"Армию, чиновников и налоги"],
+["Где жил двор Людовика XIV?",["Версаль","Лувр только","Ла-Рошель","Мадрид"],"Версаль"],
+["Осада Ла-Рошели 1627–1628 укротила кого?",["Гугенотов","Испанцев","Англичан","Знать только"],"Гугенотов"]];
+let histOk=0,histAll=0;
+function histNext(){const q=HIST[Math.floor(Math.random()*HIST.length)];$('histQ').textContent=q[0];
+const opts=[...q[1]].sort(()=>Math.random()-.5);
+$('histOptions').innerHTML=opts.map(o=>`<p><button class="alt" onclick="histPick(this,'${o}','${q[2]}')">${o}</button></p>`).join('');
+$('histScore').textContent=`Счёт: ${histOk} из ${histAll}`}
+function histPick(b,o,correct){histAll++;if(o===correct){histOk++;b.style.background='#16a34a'}else b.style.background='#dc2626';
+$('histScore').textContent=`Счёт: ${histOk} из ${histAll}`;setTimeout(histNext,1000)}
+histNext();
+/* Notes */
+$('note').value=localStorage.getItem('hubNote')||'';
+$('note').addEventListener('input',e=>{localStorage.setItem('hubNote',e.target.value);$('noteMsg').textContent='Сохранено ✓'});
+function copyNote(){navigator.clipboard&&navigator.clipboard.writeText($('note').value);$('noteMsg').textContent='Скопировано ✓'}
+</script></body></html>
